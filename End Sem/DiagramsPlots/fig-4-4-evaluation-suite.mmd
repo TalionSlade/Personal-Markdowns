@@ -1,0 +1,19 @@
+flowchart TD
+    T["Task suite<br/><i>70 synthetic · 1,000 real SWE-bench</i>"]
+    R["EvaluationRunner<br/><i>deterministic seeding · one agent per task</i>"]
+
+    A["<b>5 ablation arms</b><br/>causal · llm_scorer<br/>react · cot · no_memory"]
+
+    M["Metrics<br/><i>success rate · steps · wall-clock · LLM calls</i>"]
+    S["Statistics<br/><i>BCa bootstrap CIs · paired permutation test</i>"]
+    P["OOD partitioner<br/><i>distribution-shift splits</i>"]
+
+    T --> R --> A --> M --> S
+    T -.-> P -.-> R
+
+    classDef io   fill:#F2F2F2,stroke:#767676,color:#000
+    classDef core fill:#E8EEF9,stroke:#2F5496,stroke-width:1.5px,color:#000
+    classDef arms fill:#DDEBF7,stroke:#2F5496,stroke-width:2.5px,color:#000
+    class T,P io
+    class R,M,S core
+    class A arms

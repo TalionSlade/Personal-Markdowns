@@ -11,6 +11,7 @@ fits comfortably in RAM.  For longer runs the windowed view
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Iterable
 from typing import Any
 
@@ -20,7 +21,11 @@ import pandas as pd
 class PandasObservationHistory:
     """In-memory append-only history of SCM observations.
 
-    The class is *not* thread-safe — the agent loop is sequential.
+    Guarded by an internal lock so multiple agent instances sharing one
+    history (e.g. concurrent tasks within an evaluation-runner arm) can
+    read/write safely. Evaluation order across threads is still
+    non-deterministic — this only guarantees no corruption, not a fixed
+    accumulation order.
 
     Notes
     -----
@@ -35,44 +40,52 @@ class PandasObservationHistory:
         self._schema_explicit: bool = schema is not None
         self._rows: list[dict[str, Any]] = []
         self._df_cache: pd.DataFrame | None = None
+        self._lock = threading.Lock()
 
     # ── reads ──────────────────────────────────────────────────────────────
 
     @property
     def n_observations(self) -> int:
-        return len(self._rows)
+        with self._lock:
+            return len(self._rows)
 
     def as_dataframe(self) -> pd.DataFrame:
-        if self._df_cache is not None and len(self._df_cache) == len(self._rows):
-            return self._df_cache
-        df = pd.DataFrame(self._rows, columns=self._schema) if self._rows else pd.DataFrame(
-            columns=self._schema or [],
-        )
-        self._df_cache = df
-        return df
+        with self._lock:
+            if self._df_cache is not None and len(self._df_cache) == len(self._rows):
+                return self._df_cache
+            df = pd.DataFrame(self._rows, columns=self._schema) if self._rows else pd.DataFrame(
+                columns=self._schema or [],
+            )
+            self._df_cache = df
+            return df
 
     def window(self, k: int) -> pd.DataFrame:
         if k <= 0:
             raise ValueError(f"window size must be positive, got {k}")
-        if k >= self.n_observations:
-            return self.as_dataframe()
-        df = pd.DataFrame(self._rows[-k:], columns=self._schema)
-        return df
+        with self._lock:
+            if k >= len(self._rows):
+                rows_snapshot = list(self._rows)
+            else:
+                rows_snapshot = self._rows[-k:]
+        return pd.DataFrame(rows_snapshot, columns=self._schema)
 
     # ── writes ─────────────────────────────────────────────────────────────
 
     def append(self, observation: dict[str, Any]) -> None:
-        self._rows.append(self._validate(observation))
-        self._df_cache = None
+        with self._lock:
+            self._rows.append(self._validate(observation))
+            self._df_cache = None
 
     def append_many(self, observations: list[dict[str, Any]]) -> None:
-        rows = [self._validate(o) for o in observations]
-        self._rows.extend(rows)
-        self._df_cache = None
+        with self._lock:
+            rows = [self._validate(o) for o in observations]
+            self._rows.extend(rows)
+            self._df_cache = None
 
     def clear(self) -> None:
-        self._rows.clear()
-        self._df_cache = None
+        with self._lock:
+            self._rows.clear()
+            self._df_cache = None
 
     # ── helpers ────────────────────────────────────────────────────────────
 

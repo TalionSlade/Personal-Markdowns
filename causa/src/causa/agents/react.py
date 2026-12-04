@@ -8,7 +8,6 @@ What this baseline does *not* do, by construction:
 
 - It does not maintain a structured observation history — its memory is
   the LLM scratchpad (the running thought stream).
-- It does not run counterfactual reflection.
 - Its action choice is correlational; there is no do-calculus step.
 
 These three omissions are exactly the dissertation's claimed deltas (§J3).
@@ -126,7 +125,7 @@ class ReActAgent(BaseAgent):
             f"outcome={step.outcome:.2f}"
         )
         self._scratchpad.append(f"step {step.context.step_index}: observation={obs_summary}")
-        step.reflection = f"react-thought: {self._scratchpad[-2]}"
+        step.note = f"react-thought: {self._scratchpad[-2]}"
 
     # ── prompt rendering ──────────────────────────────────────────────────
 

@@ -3,7 +3,6 @@
 §G2 requires a *post hoc* auditor that loads a trace file and answers:
 
 - How many steps used a back-door identified scorer (vs cold-start)?
-- How many reflection updates fired across the run, and on which steps?
 - What was the distribution of chosen actions?
 - Were there any error events?
 
@@ -30,7 +29,6 @@ class TraceAudit:
     n_steps: int = 0
     n_tasks: int = 0
     action_counts: Counter[str] = field(default_factory=Counter)
-    reflection_triggers: int = 0
     cold_start_steps: int = 0
     steady_state_steps: int = 0
     errors: list[str] = field(default_factory=list)
@@ -43,7 +41,6 @@ class TraceAudit:
             "n_steps": self.n_steps,
             "n_tasks": self.n_tasks,
             "action_counts": dict(self.action_counts),
-            "reflection_triggers": self.reflection_triggers,
             "cold_start_steps": self.cold_start_steps,
             "steady_state_steps": self.steady_state_steps,
             "errors": list(self.errors),
@@ -68,9 +65,6 @@ def audit_trace(path: Path) -> TraceAudit:
             action = event.get("chosen_action", "")
             if action:
                 audit.action_counts[action] += 1
-            reflection = event.get("reflection", "") or ""
-            if "synthetic row" in reflection:
-                audit.reflection_triggers += 1
             for score in event.get("scores", []):
                 if score.get("action") != action:
                     continue

@@ -1,0 +1,24 @@
+flowchart TD
+    IN["Candidate tools · current context C · observation history"]
+    SW{"real observations ≥<br/>dowhy_min_history?"}
+    COLD["LLM scorer<br/><i>cold start</i>"]
+
+    ID["① Identify back-door set Z<br/><i>graph only — cached per graph</i>"]
+    ST["② Stratify history to the stratum matching C<br/><i>coarsening cascade if stratum too thin</i>"]
+    EST["③ Estimate adjusted expectation by g-computation<br/>E#91;Y #124; do#40;tool=t#41;, C#93;"]
+    SC["④ ActionScore carrying its provenance<br/><i>Z used · method · n</i>"]
+
+    ARG["argmax → chosen tool"]
+
+    IN --> SW
+    SW -- "no" --> COLD --> ARG
+    SW -- "yes" --> ID --> ST --> EST --> SC --> ARG
+
+    classDef io   fill:#F2F2F2,stroke:#767676,color:#000
+    classDef step fill:#E8EEF9,stroke:#2F5496,stroke-width:1.5px,color:#000
+    classDef alt  fill:#FBFBFB,stroke:#A6A6A6,stroke-dasharray:4 3,color:#000
+    classDef pick fill:#DDEBF7,stroke:#2F5496,stroke-width:2.5px,color:#000
+    class IN io
+    class ID,ST,EST,SC step
+    class SW,COLD alt
+    class ARG pick

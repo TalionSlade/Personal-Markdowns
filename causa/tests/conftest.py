@@ -18,7 +18,6 @@ from causa.domain.scm_debugging import (
     debugging_observation_schema,
 )
 from causa.planning.warm_start import SyntheticWarmStart
-from causa.reflection.threshold import StaticThreshold
 
 
 @pytest.fixture
@@ -58,6 +57,3 @@ def tool_registry():
     return make_tool_registry()
 
 
-@pytest.fixture
-def static_threshold() -> StaticThreshold:
-    return StaticThreshold(value=0.05)

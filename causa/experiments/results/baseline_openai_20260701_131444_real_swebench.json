@@ -1,0 +1,83 @@
+{
+  "timestamp": "20260701_131444",
+  "provider": "openai",
+  "model": "gpt-4o-mini",
+  "task_source": "real_swebench_lite",
+  "n_tasks": 20,
+  "arm_concurrency": 3,
+  "task_parallelism": 6,
+  "wall_clock_seconds": 295.3725084000034,
+  "settings": {
+    "llm_provider": "openai",
+    "llm_model": "gpt-4o-mini",
+    "llm_temperature": 0.0,
+    "llm_max_tokens": 2048,
+    "warm_start_prior_size": 40,
+    "dowhy_min_history": 10,
+    "dowhy_estimator": "linear_regression",
+    "reflection_threshold": 0.15,
+    "reflection_samples": 3,
+    "step_budget": 12,
+    "success_threshold": 0.9,
+    "trace_dir": "traces",
+    "swe_bench_cache": "data\\cache\\swe-bench",
+    "bootstrap_iterations": 1000,
+    "random_seed": 42
+  },
+  "results": [
+    {
+      "arm": "causal",
+      "n_tasks": 20,
+      "success_rate": 0.0,
+      "mean_outcome": 0.5862307692307692,
+      "mean_steps_to_success": null,
+      "reflection_trigger_rate": 0.0,
+      "elapsed_seconds": 295.37
+    },
+    {
+      "arm": "causal_no_reflection",
+      "n_tasks": 20,
+      "success_rate": 0.2,
+      "mean_outcome": 0.6618999999999999,
+      "mean_steps_to_success": 10.25,
+      "reflection_trigger_rate": null,
+      "elapsed_seconds": 18.88
+    },
+    {
+      "arm": "llm_scorer",
+      "n_tasks": 20,
+      "success_rate": 0.65,
+      "mean_outcome": 0.7984,
+      "mean_steps_to_success": 6.769230769230769,
+      "reflection_trigger_rate": null,
+      "elapsed_seconds": 175.19
+    },
+    {
+      "arm": "react",
+      "n_tasks": 20,
+      "success_rate": 0.1,
+      "mean_outcome": 0.5073000000000001,
+      "mean_steps_to_success": 1.5,
+      "reflection_trigger_rate": null,
+      "elapsed_seconds": 83.69
+    },
+    {
+      "arm": "cot",
+      "n_tasks": 20,
+      "success_rate": 0.15,
+      "mean_outcome": 0.5862222222222222,
+      "mean_steps_to_success": 6.333333333333333,
+      "reflection_trigger_rate": null,
+      "elapsed_seconds": 167.82
+    },
+    {
+      "arm": "no_memory",
+      "n_tasks": 20,
+      "success_rate": 0.05,
+      "mean_outcome": 0.6207999999999999,
+      "mean_steps_to_success": 1.0,
+      "reflection_trigger_rate": null,
+      "elapsed_seconds": 29.66
+    }
+  ]
+}

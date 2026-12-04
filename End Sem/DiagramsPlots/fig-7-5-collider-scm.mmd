@@ -1,0 +1,28 @@
+flowchart TD
+    DEV(["dev_thoroughness<br/><i>latent — never logged</i>"])
+    REPO(["repo_instrumentation<br/><i>latent — never logged</i>"])
+
+    TOOL["tool_selected<br/><b>do-variable</b>"]
+    CTX["context_available<br/><b>COLLIDER</b>"]
+    COV["error_message_type<br/>codebase_structure"]
+
+    TP["tests_passed<br/><b>outcome</b>"]
+
+    DEV  --> TOOL
+    DEV  --> CTX
+    REPO --> CTX
+    REPO --> TP
+    TOOL --> TP
+    COV  --> TP
+
+    classDef latent   fill:#FFFFFF,stroke:#767676,stroke-width:1.5px,stroke-dasharray:5 4,color:#000
+    classDef action   fill:#DDEBF7,stroke:#2F5496,stroke-width:2.5px,color:#000
+    classDef collider fill:#FFF2CC,stroke:#BF8F00,stroke-width:3px,color:#000
+    classDef obs      fill:#F2F2F2,stroke:#767676,stroke-width:1px,color:#000
+    classDef out      fill:#FCE4E4,stroke:#C00000,stroke-width:2.5px,color:#000
+
+    class DEV,REPO latent
+    class TOOL action
+    class CTX collider
+    class COV obs
+    class TP out

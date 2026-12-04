@@ -53,6 +53,8 @@ class OpenAILLMClient:
         api_key: str | None = None,
         temperature: float = 0.0,
         max_tokens: int = 2048,
+        max_retries: int = 6,
+        timeout: float = 60.0,
     ) -> None:
         try:
             from openai import OpenAI  # noqa: PLC0415
@@ -63,7 +65,16 @@ class OpenAILLMClient:
         self._model = model
         self._temperature = temperature
         self._max_tokens = max_tokens
-        self._client = OpenAI(api_key=_resolve_api_key(api_key))
+        # The SDK default (2 retries) is too low for the concurrency levels
+        # the live evaluation runners use (arm-level + task-level parallelism
+        # can put 15-20+ concurrent requests in flight). Under-retrying here
+        # doesn't crash the run -- BaseAgent.run() catches the resulting
+        # exception per-task and silently marks it TaskOutcome.ERROR -- so a
+        # burst of 429s can quietly tank an arm's success rate to near zero
+        # without any visible error. Retrying harder here is cheap insurance.
+        self._client = OpenAI(
+            api_key=_resolve_api_key(api_key), max_retries=max_retries, timeout=timeout,
+        )
 
     @property
     def model(self) -> str:

@@ -9,9 +9,6 @@ The dissertation's reportable quantities (§F4):
 - **Mean steps to success**: among solved tasks only, average steps used.
   Surfaces sample-efficiency improvements that don't move the success
   bar.
-- **Reflection trigger rate**: per-step rate at which the Counterfactual
-  Reflection Module wrote synthetic rows.  Only meaningful for the causal
-  agent — for baselines this is identically zero.
 - **Identifiability rate**: fraction of steps at which the DoWhy scorer
   was able to identify the effect.  Diagnostic; should be 1.0 with the
   fixed debugging SCM.
@@ -49,9 +46,6 @@ class MetricRow:
         Mean ``final_outcome_score`` across all tasks (None for empty).
     mean_steps_to_success:
         Mean step count among solved tasks; ``None`` if none solved.
-    reflection_trigger_rate:
-        Per-step rate at which the reflection module appended synthetic
-        rows; ``None`` if never observed (baselines).
     """
 
     agent_name: str
@@ -59,7 +53,6 @@ class MetricRow:
     success_rate: float
     mean_outcome: float | None
     mean_steps_to_success: float | None
-    reflection_trigger_rate: float | None
 
 
 class EvaluationMetrics:
@@ -85,22 +78,6 @@ class EvaluationMetrics:
         if not solved:
             return None
         return float(fmean(r.trace.n_steps for r in solved))
-
-    @staticmethod
-    def reflection_trigger_rate(results: Iterable[AgentResult]) -> float | None:
-        total_steps = 0
-        triggered_steps = 0
-        observed = False
-        for r in results:
-            for step in r.trace.steps:
-                total_steps += 1
-                if step.reflection and "synthetic row" in step.reflection:
-                    triggered_steps += 1
-                if step.reflection.startswith("reflection:"):
-                    observed = True
-        if not observed or total_steps == 0:
-            return None
-        return triggered_steps / total_steps
 
     @staticmethod
     def mean_confidence(results: Iterable[AgentResult]) -> float | None:
@@ -145,7 +122,6 @@ def summarize_results(
         success_rate=EvaluationMetrics.success_rate(rs),
         mean_outcome=EvaluationMetrics.mean_outcome(rs),
         mean_steps_to_success=EvaluationMetrics.mean_steps_to_success(rs),
-        reflection_trigger_rate=EvaluationMetrics.reflection_trigger_rate(rs),
     )
 
 

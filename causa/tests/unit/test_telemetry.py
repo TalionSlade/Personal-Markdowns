@@ -8,7 +8,6 @@ A trace must:
 The auditor must:
 * count steps and tasks correctly
 * identify cold-start vs steady-state by rationale substrings
-* flag reflection triggers via "synthetic row" substring
 """
 
 from __future__ import annotations
@@ -39,7 +38,7 @@ from causa.telemetry.events import TRACE_VERSION, build_result_event, new_run_id
 
 def _step(*, idx: int = 0, action: str = "code_search",
           rationale: str = "via back-door {Z}", outcome: float = 0.5,
-          reflection: str = "no update") -> AgentStep:
+          note: str = "") -> AgentStep:
     candidate = ActionCandidate(name=action)
     score = ActionScore(
         action=candidate, score=0.8,
@@ -52,7 +51,7 @@ def _step(*, idx: int = 0, action: str = "code_search",
         tool_output=None,
         observation={"chosen_action": action, "outcome": outcome},
         outcome=outcome,
-        reflection=reflection,
+        note=note,
         elapsed_seconds=0.01,
     )
 
@@ -178,16 +177,6 @@ def test_auditor_classifies_cold_vs_steady_via_rationale(tmp_path: Path):
     assert audit.cold_start_steps == 1
     assert audit.steady_state_steps == 1
 
-
-def test_auditor_counts_reflection_triggers(tmp_path: Path):
-    path = tmp_path / "trace.jsonl"
-    with TraceWriter(path=path, agent_name="causal") as writer:
-        writer.emit_step(task_id="t-1",
-                         step=_step(reflection="appended synthetic row"))
-        writer.emit_step(task_id="t-1",
-                         step=_step(reflection="no update"))
-    audit = audit_trace(path)
-    assert audit.reflection_triggers == 1
 
 
 def test_auditor_skips_corrupt_lines(tmp_path: Path):

@@ -47,6 +47,7 @@ class PropensityScoreEstimator:
         outcome: str,
         treatment_value: Any,
         adjustment_set: frozenset[str],
+        sample_weight: "pd.Series | None" = None,  # noqa: ARG002 — accepted for port parity
     ) -> EffectEstimate:
         if data.empty:
             return EffectEstimate(value=float("nan"), method=self.name, n_observations=0)

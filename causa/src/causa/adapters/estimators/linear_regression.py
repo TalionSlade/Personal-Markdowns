@@ -50,6 +50,7 @@ class LinearRegressionEstimator:
         outcome: str,
         treatment_value: Any,
         adjustment_set: frozenset[str],
+        sample_weight: "pd.Series | None" = None,
     ) -> EffectEstimate:
         if treatment not in data.columns or outcome not in data.columns:
             raise KeyError(
@@ -86,7 +87,12 @@ class LinearRegressionEstimator:
                 value=float("nan"), method=self.name, n_observations=int(len(y_fit)),
             )
 
-        model = LinearRegression().fit(x_fit, y_fit)
+        if sample_weight is not None:
+            w_fit = pd.to_numeric(sample_weight, errors="coerce").to_numpy()[mask]
+            w_fit = np.nan_to_num(w_fit, nan=1.0)
+        else:
+            w_fit = None
+        model = LinearRegression().fit(x_fit, y_fit, sample_weight=w_fit)
 
         # Build the "do(treatment=value)" counterfactual row matrix.
         x_do = x_raw.copy()

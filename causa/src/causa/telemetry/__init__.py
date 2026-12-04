@@ -5,7 +5,6 @@ reviewer should be able to read a trace and answer:
 
 - "Which back-door set was used?"
 - "Which alternatives did the scorer rank and how?"
-- "Did the reflection module fire?  What synthetic rows did it write?"
 - "What was the tool output?"
 
 The :class:`TraceWriter` emits one JSON Lines event per agent step and

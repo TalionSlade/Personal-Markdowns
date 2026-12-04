@@ -37,8 +37,6 @@ from causa.planning.llm_scorer import LLMActionScorer
 from causa.planning.warm_start import SyntheticWarmStart
 from causa.ports.history import ObservationHistory
 from causa.ports.llm import LLMClient
-from causa.reflection.counterfactual import CounterfactualReflectionModule
-from causa.reflection.threshold import StaticThreshold
 
 
 # ─── arm enum ────────────────────────────────────────────────────────────────
@@ -48,10 +46,7 @@ class AgentArm(str, Enum):
     """The §J3 ablation arms, plus the proposed system."""
 
     CAUSAL = "causal"
-    """The proposed system: do-calculus + reflection."""
-
-    CAUSAL_NO_REFLECTION = "causal_no_reflection"
-    """Component 2 only; tests the contribution of Component 3 (§J3#3)."""
+    """The proposed system: do-calculus action selection over the SCM."""
 
     LLM_SCORER = "llm_scorer"
     """LLM correlational scorer + the rest of the loop (§J3#2)."""
@@ -93,10 +88,30 @@ def seed_warm_start(
     scm: SCM,
     settings: CausaSettings,
 ) -> None:
-    """Populate the history with the configured warm-start prior size."""
+    """Populate the history with the configured warm-start prior size.
+
+    Idempotent by design: seeds only into an EMPTY history.
+
+    :class:`EvaluationRunner` calls its ``agent_factory`` once per task, and
+    ``baseline_experiment.run_arm`` closes that factory over a single shared
+    history.  Because :func:`build_agent` seeds unconditionally, the prior was
+    being re-appended on every task — a 20-task run accumulated
+    ``20 x warm_start_prior_size`` synthetic rows.  At the current size of 1600
+    that is 32,000 prior rows against at most 240 real observations, i.e. real
+    experience made up **0.74%** of the history the estimator reads.  The agent
+    was then not learning from experience in any meaningful sense, and the
+    §J3#4 prior ablation was measuring the wrong quantity.
+
+    Guarding on emptiness keeps the intended semantics — seed once, then
+    accumulate real observations — for both the serial and parallel runners.
+    """
     if settings.warm_start_prior_size <= 0:
         return
-    generator = SyntheticWarmStart(seed=settings.random_seed)
+    if history.n_observations > 0:
+        return
+    generator = SyntheticWarmStart(
+        seed=settings.random_seed, affinity_shift=settings.prior_affinity_shift,
+    )
     rows = generator.generate(scm, n=settings.warm_start_prior_size)
     history.append_many(rows)
 
@@ -122,32 +137,29 @@ def build_agent(
     threshold = settings.success_threshold
 
     match arm:
-        case AgentArm.CAUSAL | AgentArm.CAUSAL_NO_REFLECTION:
+        case AgentArm.CAUSAL:
             estimator = build_estimator(settings)
-            dowhy = DoWhyActionScorer(scm=scm, estimator=estimator)
+            dowhy = DoWhyActionScorer(
+                scm=scm,
+                estimator=estimator,
+                prior_row_count=settings.warm_start_prior_size,
+                prior_effective_n=settings.prior_effective_n,
+            )
             scorer = HybridActionScorer(
                 cold_start=LLMActionScorer(llm=llm),
                 steady_state=dowhy,
                 min_history=settings.dowhy_min_history,
             )
-            reflection = None if arm is AgentArm.CAUSAL_NO_REFLECTION else (
-                CounterfactualReflectionModule(
-                    llm=llm,
-                    threshold=StaticThreshold(value=settings.reflection_threshold),
-                    samples=settings.reflection_samples,
-                    action_variable=action_var,
-                    outcome_variable=outcome_var,
-                )
-            )
             return CausalPlanningAgent(
                 scorer=scorer,
-                reflection=reflection,
                 history=history,
                 tools=tools,
                 step_budget=settings.step_budget,
                 action_variable=action_var,
                 outcome_variable=outcome_var,
                 success_threshold=threshold,
+                epsilon=settings.exploration_epsilon,
+                rng_seed=settings.random_seed,
                 name=f"causa.{arm.value}",
             )
 
@@ -156,7 +168,6 @@ def build_agent(
             scorer = LLMActionScorer(llm=llm)
             return CausalPlanningAgent(
                 scorer=scorer,
-                reflection=None,
                 history=history,
                 tools=tools,
                 step_budget=settings.step_budget,

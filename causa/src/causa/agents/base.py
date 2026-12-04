@@ -79,9 +79,9 @@ class AgentStep:
     observation:
         The full SCM-shaped row appended to the observation history after
         this step.
-    reflection:
+    note:
         Free-form per-step annotation (used by ReAct and CoT to record
-        thoughts; empty for the no-memory baseline).
+        thoughts; empty for the no-memory and causal agents).
     elapsed_seconds:
         Wall-clock cost of the step, end to end.
     """
@@ -92,7 +92,7 @@ class AgentStep:
     tool_output: ToolOutput | None = None
     outcome: float = 0.0
     observation: dict[str, Any] = field(default_factory=dict)
-    reflection: str = ""
+    note: str = ""
     elapsed_seconds: float = 0.0
 
 
@@ -156,7 +156,7 @@ class BaseAgent(ABC):
 
     - :meth:`_choose_action` — the policy under study;
     - :meth:`_after_step` — bookkeeping subclasses need (e.g. CoT's
-      thought log, the Causal agent's reflection update);
+      thought log, the Causal agent's history append);
     - :meth:`_initial_state` (optional) — adjust the initial observed state
       before the loop begins;
     - :meth:`_terminate_early` (optional) — agent-specific early stop
@@ -219,7 +219,7 @@ class BaseAgent(ABC):
                 ctx = self._snapshot_context(step_index=step_index, state=state)
                 choice = self._choose_action(candidates=candidates, context=ctx, task=task)
                 tool = self._tools[choice.action.name]
-                tool_output = tool(ToolInput(args={}), state=state)
+                tool_output = tool(ToolInput(args={"task_id": task.task_id}), state=state)
                 observation, outcome = self._record_observation(
                     state=state, choice=choice, tool_output=tool_output,
                 )
@@ -248,6 +248,13 @@ class BaseAgent(ABC):
             terminal = TaskOutcome.ERROR
             error = f"{type(exc).__name__}: {exc}"
             trace.notes.append(error)
+            # Visible on purpose: a caught exception here silently turns into
+            # a lower success rate in the aggregate ArmResult, with nothing
+            # else to distinguish it from a genuine task failure. That gap
+            # cost real debugging time once already (a burst of API errors
+            # under heavy concurrency looked identical to "the model just
+            # isn't good at this"). Cheap insurance against repeating it.
+            print(f"[{self.name}] task {task.task_id} -> ERROR: {error}")
 
         return AgentResult(
             task_id=task.task_id,
@@ -279,7 +286,7 @@ class BaseAgent(ABC):
     ) -> None:
         """Hook for subclasses; default no-op."""
         # Default: nothing.  Subclasses override to update history,
-        # reflect, or accumulate scratchpads.
+        # or accumulate scratchpads.
         del step  # avoid unused warnings under strict configs
 
     def _initial_state(self, task: DebuggingTask) -> dict[str, Any]:

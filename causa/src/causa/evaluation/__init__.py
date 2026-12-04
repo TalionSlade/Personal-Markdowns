@@ -7,7 +7,7 @@ Four modules:
 - :mod:`causa.evaluation.runner` — orchestrates an agent over a task list
   and aggregates :class:`AgentResult` rows.
 - :mod:`causa.evaluation.metrics` — the metric set (success rate, mean
-  outcome, steps to success, reflection trigger rate, identifiability
+  outcome, steps to success, identifiability
   rate, calibration).
 - :mod:`causa.evaluation.stats` — paired permutation tests and BCa
   bootstrap confidence intervals (§F3).

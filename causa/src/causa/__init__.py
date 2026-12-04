@@ -1,7 +1,7 @@
 """Causa — Causal Planning for LLM Agents.
 
 A reference implementation of Pearl's do-calculus action selection inside an
-LLM agent loop, with online causal-belief update via counterfactual reflection,
+LLM agent loop,
 evaluated against SWE-bench under controlled distribution shift.
 
 Author : Arpan Ghosh (BITS Pilani, M.Tech. AI/ML, May 2026)

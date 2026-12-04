@@ -46,7 +46,7 @@ class _StubAgent:
             tool_output=None,
             outcome=1.0,
             observation={},
-            reflection="",
+            note="",
             elapsed_seconds=0.001,
         )
         trace = DecisionTrace(

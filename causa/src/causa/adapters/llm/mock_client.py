@@ -4,13 +4,11 @@ Used by every unit test and as the default in :file:`.env.example`.  The
 mock returns canned-but-context-aware responses for the three prompt
 templates Causa generates:
 
-- *counterfactual estimation* prompts (Component 3)
 - *causal edge extraction* prompts (Component 1)
 - *LLM-scoring fallback* prompts (Component 2 cold-start)
 
 Each path is keyed off a marker phrase in the prompt — see the matching
-templates in :mod:`causa.reflection`, :mod:`causa.extraction`, and
-:mod:`causa.planning.llm_scorer`.
+templates in :mod:`causa.extraction` and :mod:`causa.planning.llm_scorer`.
 
 The mock is intentionally **deterministic** (no randomness, no time) so the
 test suite is reproducible and CI never flakes.
@@ -47,9 +45,7 @@ class MockLLMClient(LLMClient):
         json_mode: bool = False,
     ) -> LLMResponse:
         prompt = self._render(messages, system)
-        if "[CAUSA::counterfactual]" in prompt:
-            content = self._counterfactual_response(prompt)
-        elif "[CAUSA::extract_edges]" in prompt:
+        if "[CAUSA::extract_edges]" in prompt:
             content = self._extract_edges_response(prompt)
         elif "[CAUSA::score_actions]" in prompt:
             content = self._score_actions_response(prompt)
@@ -64,20 +60,6 @@ class MockLLMClient(LLMClient):
         )
 
     # ── canned response generators (deterministic on prompt hash) ──────────
-
-    def _counterfactual_response(self, prompt: str) -> str:
-        """Return JSON list of {action, estimated_outcome} for the alternatives."""
-        alternatives = re.findall(r'"action":\s*"([^"]+)"', prompt)
-        if not alternatives:
-            # fall back to scanning for bullets
-            alternatives = re.findall(r"-\s+([a-z_]+)", prompt)
-        seed = int(hashlib.sha1(prompt.encode(), usedforsecurity=False).hexdigest(), 16)
-        out = []
-        for i, a in enumerate(dict.fromkeys(alternatives)):  # preserve order, dedupe
-            # deterministic but varied "estimate" in [0.30, 0.85]
-            est = 0.30 + 0.55 * (((seed >> (i * 4)) & 0xF) / 15.0)
-            out.append({"action": a, "estimated_outcome": round(est, 3)})
-        return json.dumps(out)
 
     def _extract_edges_response(self, prompt: str) -> str:
         """Propose plausible edges for the dissertation's debugging SCM."""

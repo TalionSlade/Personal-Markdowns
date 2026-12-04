@@ -620,7 +620,7 @@ settings = CausaSettings(
     step_budget=12,
     reflection_threshold=0.15,
     reflection_samples=3,
-    warm_start_prior_size=40,
+    warm_start_prior_size=1600,
     dowhy_min_history=10,
     success_threshold=0.9,
     random_seed=42,
@@ -689,7 +689,7 @@ ablation_arms = [
 _ablation_settings = CausaSettings(
     llm_provider="mock", llm_model="mock-llm-v1",
     step_budget=12, reflection_samples=3,
-    warm_start_prior_size=40, dowhy_min_history=10,
+    warm_start_prior_size=1600, dowhy_min_history=10,
     success_threshold=0.9, random_seed=42,
 )
 
@@ -924,19 +924,22 @@ print(f"  CRM contribution (C3):             {(mock_results['causal'].success_ra
 print(f"  do-calculus contribution (C2):     {(mock_results['causal_no_reflection'].success_rate - mock_results['llm_scorer'].success_rate)*100:.1f}pp")
 print(f"  CRM trigger rate (CAUSAL):         {mock_results['causal'].reflection_trigger_rate*100:.1f}%")
 
-print("\\nLive GPT-4o-mini — 20 tasks, full fidelity, 3 reflection samples (2026-06-21):")
-print(f"  LLM_SCORER success rate:           75.0%   ← REVERSED from mock!")
-print(f"  CAUSAL success rate:               35.0%")
-print(f"  CAUSAL_NO_REFLECTION:              35.0%")
-print(f"  COT:                               20.0%")
-print(f"  ReAct:                             15.0%")
+print("\\nLive GPT-4o-mini — 20 tasks, 3 reflection samples (2026-08-01, post-fix):")
+print(f"  LLM_SCORER success rate:           75.0%   ← still REVERSED from mock")
+print(f"  CAUSAL success rate:               50.0%   (was 30.0% pre-fix)")
+print(f"  CAUSAL_NO_REFLECTION:              45.0%   (was 25.0% pre-fix)")
+print(f"  COT:                               40.0%")
+print(f"  ReAct:                             25.0%")
 print(f"  NO_MEMORY:                         10.0%")
-print(f"  CRM trigger rate (CAUSAL):         0.0%    ← GPT-4o-mini too conservative")
+print(f"  CAUSAL mean steps:                 4.50    (was 8.67; LLM_SCORER 5.87)")
+print(f"  CRM trigger rate (CAUSAL):         40.6%   (was 0.0% — parser bug, see below)")
 
 print("\\nKey finding (mock): DoWhy + CRM is the load-bearing contribution when prior aligns.")
-print("Key finding (real): Synthetic warm-start prior doesn't transfer to real LLM tasks.")
-print("Implication: Prior must be seeded from real task observations, not synthetic data.")
-print("The prior-mismatch problem is a concrete, fixable limitation — see §Future Work.")\
+print("Key finding (real): the reversal survives all three 2026-08-01 fixes — it is a")
+print("  property of this system, not an artifact. CAUSAL is now the more STEP-EFFICIENT")
+print("  arm (4.50 vs 5.87) even while losing on success rate.")
+print("Structural cause: the back-door adjustment set for this SCM is EMPTY, so")
+print("  E[Y|do(X)] == E[Y|X] and the do-calculus does no work vs plain conditioning.")\
 """))
 
 # ── 13 · Conclusion ──────────────────────────────────────────────────────────
@@ -949,24 +952,45 @@ cells.append(md("""\
 1. **Mock LLM — theoretical ceiling**: CAUSAL 68.6% vs ReAct 17.1% (+51pp) when the warm-start
    prior aligns with the task distribution. CRM contributes +40pp of this gain (58% of total).
 
-2. **Real LLM — the prior-mismatch finding**: LLM_SCORER outperforms CAUSAL (75% vs 35%) with
-   real GPT-4o-mini. The **synthetic warm-start prior** (40 generic rows) doesn't transfer to
-   real LLM task semantics — DoWhy fits the wrong distribution, degrading ATE estimates.
+2. **Real LLM — the reversal is real**: LLM_SCORER outperforms CAUSAL (75% vs 50%) with real
+   GPT-4o-mini. This survived three separate defect fixes on 2026-08-01, so it is a property
+   of the system rather than an artifact of broken code.
 
-3. **CRM trigger rate = 0%** with real GPT-4o-mini (3 samples, full run): GPT-4o-mini's
-   counterfactual estimates don't reliably exceed the observed outcome by θ=0.15. This is a
-   threshold calibration issue, not a fundamental failure of the CRM design.
+3. **Step efficiency**: CAUSAL now solves in **4.50 steps vs 5.87** for LLM_SCORER on the live
+   run (and 4.06 vs 6.83 on mock) — causal structure guides search more efficiently even where
+   it loses on success rate. This is the claim that currently holds up best.
 
-4. **Step efficiency** (mock run): CAUSAL solves in 4.06 steps vs 6.83 for LLM_Scorer — causal
-   structure guides search more efficiently when the prior is correctly specified.
+4. **Full auditability**: Every decision carries a traceable justification, now including the
+   context it was conditioned on:
+   `E[tests_passed | do(tool=t) | C={error_message_type='type_error'}] ≈ 0.73 via back-door on Z=[]`
 
-5. **Full auditability**: Every decision carries a traceable justification:
-   `E[tests_passed | do(tool=t)] ≈ 0.73 via back-door on Z={hypothesis_space, context_available}`
+### Three defects found and fixed on 2026-08-01
+
+Each was invisible to a 95-test suite that passed throughout, because each test asserted the
+*shape* of an output rather than its *information content*:
+
+1. **CRM was structurally inert.** It requested a top-level JSON array while calling the LLM in
+   JSON-object mode, which forbids that shape; the wrapped response was discarded unparsed and
+   the θ comparison never ran. The earlier "θ=0.15/0.05/0.02 → all 0.0%" experiment was
+   measuring a parser, not a threshold — **that negative result is retracted.** The mock client
+   returns a bare array, which is why every test passed.
+2. **The warm-start prior's causal chain was severed** at `root_cause_identified`, a mid-chain
+   node sampled as a coin flip ignoring its parent. `corr(information_gained, tests_passed)`
+   was −0.007; it is now +0.470.
+3. **The do-calculus scorer never read the state it was given**, returning one identical tool
+   ranking for every task and every step — unable to express a policy whose reward is dominated
+   by tool × error-type affinity. It now estimates the *conditional* effect by stratifying on
+   context.
 
 ### Key open questions (post mid-sem work)
-- **Prior adaptation**: Seed from real observations per task episode → eliminates mismatch
-- **CRM threshold**: Lower θ or switch to embedding-distance triggering
-- **Distribution-shift evaluation**: The OOD partition suite (C4) is the core empirical claim
+- **The empty adjustment set** (highest priority): this SCM has no back-door path, so
+  `E[Y|do(X)] == E[Y|X]` and the do-calculus provably does no work relative to plain
+  conditioning. Demonstrating a causal advantage requires a domain with a genuine confounder —
+  e.g. unobserved task difficulty influencing both tool choice and outcome.
+- **Real code-execution harness**: tool execution is a hash-based stub shared by mock and live
+  runs, so no result to date reflects real static analysis or test execution.
+- **Distribution-shift evaluation**: the OOD partition suite (C4) — sequenced *after* the
+  confounder work, which would otherwise confound any OOD result.
 - **Statistical significance**: BCa bootstrap + paired permutation tests (already implemented)
 
 ---

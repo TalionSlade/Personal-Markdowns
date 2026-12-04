@@ -85,7 +85,7 @@ def build_step_event(
         tool_output=_tool_payload(step.tool_output),
         observation=_safe_json(step.observation),
         outcome=step.outcome,
-        reflection=step.reflection,
+        note=step.note,
         elapsed_seconds=round(step.elapsed_seconds, 4),
     )
 

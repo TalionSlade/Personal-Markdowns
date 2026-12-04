@@ -16,7 +16,6 @@ exactly the way it would across CoT prompt turns.
 What this baseline does *not* do (and the dissertation contrasts):
 - No structured causal model;
 - No back-door adjustment;
-- No counterfactual reflection;
 - No durable history beyond the LLM context.
 """
 
@@ -127,7 +126,7 @@ class ChainOfThoughtAgent(BaseAgent):
         # CoT keeps its reasoning chain in the LLM context — we mirror the
         # last reasoning fragment into the structured step trace so the
         # post-hoc evaluator can score explanation quality (§G).
-        step.reflection = (
+        step.note = (
             f"cot-chain ({step.context.step_index}): "
             f"{self._chain[-1] if self._chain else '(empty)'}"
         )

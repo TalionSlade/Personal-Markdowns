@@ -1,5 +1,7 @@
 # Causa — Project Wiki
 
+> **Note (2026-08-02):** the Counterfactual Reflection Module (Component 3) has been **removed** from Causa. It measured 0.0pp across four pre-registered conditions, including the prior-mismatch condition it was designed for, and the +41.4pp originally attributed to it does not reproduce. See §8.4 of the End Sem report. References to it below are historical.
+
 **Causal Planning for LLM Agents: A Framework for Robust Decision-Making Under Distribution Shift**
 
 > Arpan Ghosh · BITS Pilani · M.Tech Dissertation · May 2026

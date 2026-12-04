@@ -1,0 +1,34 @@
+flowchart LR
+    subgraph PORTS["Ports — narrow protocols"]
+        direction TB
+        P1["LLMClient"]
+        P2["CausalEstimator"]
+        P3["ObservationHistory"]
+        P4["ActionScorer"]
+        P5["DebuggingTool"]
+    end
+
+    subgraph ADAPTERS["Adapters — implementations"]
+        direction TB
+        A1["OpenAI · Anthropic · Mock"]
+        A2["LinearRegression · PropensityScore"]
+        A3["PandasObservationHistory"]
+        A4["DoWhy · LLM · Hybrid"]
+        A5["7 stub debugging tools"]
+    end
+
+    P1 -.-> A1
+    P2 -.-> A2
+    P3 -.-> A3
+    P4 -.-> A4
+    P5 -.-> A5
+
+    RT["<b>cli/runtime.py · build_agent()</b><br/><i>an ablation arm is a wiring change here,<br/>never a change to policy code</i>"]
+    ADAPTERS --> RT
+
+    classDef port fill:#E8EEF9,stroke:#2F5496,stroke-width:1.5px,color:#000
+    classDef adap fill:#F2F2F2,stroke:#767676,color:#000
+    classDef wire fill:#FFF2CC,stroke:#BF8F00,stroke-width:2px,color:#000
+    class P1,P2,P3,P4,P5 port
+    class A1,A2,A3,A4,A5 adap
+    class RT wire

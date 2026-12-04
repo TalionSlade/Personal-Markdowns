@@ -1,0 +1,6 @@
+[2026-08-02 13:36:05] watching for tier upgrade — every 300s, giving up after 26.0h
+[2026-08-02 13:36:05]   tier-1 baseline: RPD=10000, TPM=200000
+[2026-08-02 13:36:12] poll   1: RPD limit=10000 remaining=161 reset=23h36m48.555s | TPM limit=200000
+[2026-08-02 13:41:16] poll   2: RPD limit=5000 remaining=4999 reset=12ms | TPM limit=2000000  <== UPGRADED
+[2026-08-02 13:41:16] LAUNCHING SWE-bench comparison
+[2026-08-02 13:41:16]   C:\Users\Arpan\AppData\Local\Programs\Python\Python313\python.exe D:\ProJects\Personal-Markdowns\causa\experiments\run_live_real_swebench.py --n-tasks 250 --provider openai --arm-concurrency 1 --task-parallelism 8

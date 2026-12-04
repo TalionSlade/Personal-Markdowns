@@ -41,6 +41,7 @@ class CausalEstimator(Protocol):
         outcome: str,
         treatment_value: Any,
         adjustment_set: frozenset[str],
+        sample_weight: pd.Series | None = None,
     ) -> EffectEstimate:
         """Return :math:`E[Y \\mid do(X=\\texttt{treatment\\_value})]`.
 

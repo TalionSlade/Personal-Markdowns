@@ -5,7 +5,6 @@ This agent has:
 - An LLM that sees the current state and the tool list;
 - No scratchpad;
 - No history;
-- No reflection.
 
 Every step is *iid* from the agent's perspective.  Its purpose is to
 establish the no-memory performance floor so the gains attributable to

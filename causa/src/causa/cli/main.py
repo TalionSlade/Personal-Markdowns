@@ -257,7 +257,6 @@ def eval_suite(
     table.add_column("Success")
     table.add_column("Mean outcome")
     table.add_column("Steps→solve")
-    table.add_column("Reflection rate")
 
     for arm in arms:
         scm = build_debugging_scm()
@@ -276,7 +275,6 @@ def eval_suite(
                 f"{m.success_rate:.3f}",
                 f"{m.mean_outcome:.3f}" if m.mean_outcome is not None else "—",
                 f"{m.mean_steps_to_success:.2f}" if m.mean_steps_to_success is not None else "—",
-                f"{m.reflection_trigger_rate:.3f}" if m.reflection_trigger_rate is not None else "—",
             )
 
     console.print(table)
@@ -307,7 +305,6 @@ def trace_audit_cmd(
     table.add_row("agent", str(audit.agent_name))
     table.add_row("n_tasks", str(audit.n_tasks))
     table.add_row("n_steps", str(audit.n_steps))
-    table.add_row("reflection_triggers", str(audit.reflection_triggers))
     table.add_row("cold_start_steps", str(audit.cold_start_steps))
     table.add_row("steady_state_steps", str(audit.steady_state_steps))
     table.add_row(
@@ -351,8 +348,6 @@ def _print_metric_row(metrics) -> None:  # noqa: ANN001
         table.add_row("mean_outcome", f"{metrics.mean_outcome:.3f}")
     if metrics.mean_steps_to_success is not None:
         table.add_row("mean_steps_to_success", f"{metrics.mean_steps_to_success:.2f}")
-    if metrics.reflection_trigger_rate is not None:
-        table.add_row("reflection_trigger_rate", f"{metrics.reflection_trigger_rate:.3f}")
     console.print(table)
 
 

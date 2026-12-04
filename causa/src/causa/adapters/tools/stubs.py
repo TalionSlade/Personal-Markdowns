@@ -17,9 +17,23 @@ import hashlib
 from causa.ports.tool import DebuggingTool, ToolInput, ToolOutput
 
 
-def _seed(state: dict[str, object], tool_name: str) -> int:
+def _seed(state: dict[str, object], tool_name: str, task_id: str = "") -> int:
+    """Deterministic per-(task, state, tool) seed.
+
+    ``task_id`` participates so that two *different* tasks which happen to
+    classify into the same coarse feature bucket do not receive byte-identical
+    tool payoffs.  Without it the simulator keys only on
+    ``(error_message_type, codebase_structure, context_available)``, of which
+    there are just 72 combinations — so 1,000 distinct SWE-bench issues collapse
+    onto 72 behaviours and the effective sample size is 72 no matter how many
+    rows are loaded.  Repeated synthetic tasks were likewise byte-identical and
+    contributed no statistical power at all.
+
+    Two different bugs sharing a coarse classification are not the same bug, and
+    the simulator should not pretend otherwise.
+    """
     h = hashlib.sha1(
-        (repr(sorted(state.items())) + "|" + tool_name).encode(),
+        (repr(sorted(state.items())) + "|" + tool_name + "|" + task_id).encode(),
         usedforsecurity=False,
     ).hexdigest()
     return int(h, 16)
@@ -37,7 +51,7 @@ class _StubBase(DebuggingTool):
     _affinity: tuple[str, ...] = ()  # error types this tool is particularly good for
 
     def __call__(self, input: ToolInput, *, state: dict[str, object]) -> ToolOutput:
-        seed = _seed(state, self.name)
+        seed = _seed(state, self.name, str(input.args.get("task_id", "")))
         info = _normalize(seed, self._base_low, self._base_high)
         error_type = str(state.get("error_message_type", ""))
         if any(a in error_type for a in self._affinity):

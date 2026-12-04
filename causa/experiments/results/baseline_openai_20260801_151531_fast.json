@@ -1,0 +1,83 @@
+{
+  "timestamp": "20260801_151531",
+  "provider": "openai",
+  "model": "gpt-4o-mini",
+  "n_tasks": 20,
+  "arm_concurrency": 3,
+  "task_parallelism": 6,
+  "wall_clock_seconds": 231.71775790000538,
+  "settings": {
+    "llm_provider": "openai",
+    "llm_model": "gpt-4o-mini",
+    "llm_temperature": 0.0,
+    "llm_max_tokens": 2048,
+    "warm_start_prior_size": 1600,
+    "dowhy_min_history": 10,
+    "dowhy_estimator": "linear_regression",
+    "exploration_epsilon": 0.0,
+    "reflection_threshold": 0.15,
+    "reflection_samples": 3,
+    "step_budget": 12,
+    "success_threshold": 0.9,
+    "trace_dir": "traces",
+    "swe_bench_cache": "data\\cache\\swe-bench",
+    "bootstrap_iterations": 1000,
+    "random_seed": 42
+  },
+  "results": [
+    {
+      "arm": "causal",
+      "n_tasks": 20,
+      "success_rate": 0.5,
+      "mean_outcome": 0.77295,
+      "mean_steps_to_success": 4.5,
+      "reflection_trigger_rate": 0.40606060606060607,
+      "elapsed_seconds": 231.71
+    },
+    {
+      "arm": "causal_no_reflection",
+      "n_tasks": 20,
+      "success_rate": 0.45,
+      "mean_outcome": 0.76135,
+      "mean_steps_to_success": 4.444444444444445,
+      "reflection_trigger_rate": null,
+      "elapsed_seconds": 15.53
+    },
+    {
+      "arm": "llm_scorer",
+      "n_tasks": 20,
+      "success_rate": 0.75,
+      "mean_outcome": 0.861,
+      "mean_steps_to_success": 5.866666666666666,
+      "reflection_trigger_rate": null,
+      "elapsed_seconds": 128.91
+    },
+    {
+      "arm": "react",
+      "n_tasks": 20,
+      "success_rate": 0.25,
+      "mean_outcome": 0.61635,
+      "mean_steps_to_success": 5.8,
+      "reflection_trigger_rate": null,
+      "elapsed_seconds": 57.3
+    },
+    {
+      "arm": "cot",
+      "n_tasks": 20,
+      "success_rate": 0.4,
+      "mean_outcome": 0.6976,
+      "mean_steps_to_success": 6.0,
+      "reflection_trigger_rate": null,
+      "elapsed_seconds": 142.16
+    },
+    {
+      "arm": "no_memory",
+      "n_tasks": 20,
+      "success_rate": 0.1,
+      "mean_outcome": 0.6795,
+      "mean_steps_to_success": 1.0,
+      "reflection_trigger_rate": null,
+      "elapsed_seconds": 63.02
+    }
+  ]
+}

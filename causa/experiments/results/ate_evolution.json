@@ -1,0 +1,78 @@
+{
+  "trajectory": [
+    {
+      "label": "After warm-start only (0 real tasks)",
+      "n_observations": 40,
+      "scores": {
+        "code_search": 0.375,
+        "static_analyzer": 0.6667,
+        "test_runner": 0.6667,
+        "log_inspector": 0.6667,
+        "documentation_lookup": 1.0,
+        "patch_generator": 0.5714,
+        "regression_checker": 0.5
+      }
+    },
+    {
+      "label": "After 5 real task(s)  (1.1s elapsed)",
+      "n_observations": 85,
+      "scores": {
+        "code_search": 0.375,
+        "static_analyzer": 0.6424,
+        "test_runner": 0.6794,
+        "log_inspector": 0.629,
+        "documentation_lookup": 0.6438,
+        "patch_generator": 0.5714,
+        "regression_checker": 0.5
+      }
+    },
+    {
+      "label": "After 10 real task(s)  (1.8s elapsed)",
+      "n_observations": 115,
+      "scores": {
+        "code_search": 0.375,
+        "static_analyzer": 0.6267,
+        "test_runner": 0.6192,
+        "log_inspector": 0.7384,
+        "documentation_lookup": 0.6248,
+        "patch_generator": 0.5714,
+        "regression_checker": 0.5
+      }
+    },
+    {
+      "label": "After 15 real task(s)  (2.1s elapsed)",
+      "n_observations": 124,
+      "scores": {
+        "code_search": 0.375,
+        "static_analyzer": 0.6267,
+        "test_runner": 0.6192,
+        "log_inspector": 0.7913,
+        "documentation_lookup": 0.6248,
+        "patch_generator": 0.5714,
+        "regression_checker": 0.5
+      }
+    },
+    {
+      "label": "After 20 real task(s)  (2.8s elapsed)",
+      "n_observations": 152,
+      "scores": {
+        "code_search": 0.375,
+        "static_analyzer": 0.6267,
+        "test_runner": 0.6192,
+        "log_inspector": 0.6677,
+        "documentation_lookup": 0.6248,
+        "patch_generator": 0.5714,
+        "regression_checker": 0.5
+      }
+    }
+  ],
+  "tool_selected_counts": {
+    "static_analyzer": 46,
+    "log_inspector": 46,
+    "test_runner": 24,
+    "documentation_lookup": 17,
+    "code_search": 8,
+    "patch_generator": 7,
+    "regression_checker": 4
+  }
+}

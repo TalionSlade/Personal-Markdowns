@@ -1,0 +1,11 @@
+Loading real SWE-bench from cache: D:\ProJects\Personal-Markdowns\causa\data\cache\swe-bench\swebench.jsonl
+Loaded 250 real SWE-bench instances -> DebuggingTask objects
+Distinct feature buckets: 16 of 72 possible (tool payoffs are now task-specific, so effective n = 250)
+Example: astropy__astropy-11693  axes={'language': 'python', 'framework': 'unknown', 'bug_type': 'type_error', 'codebase_size': 'unknown'}  state={'error_message_type': 'type_error', 'codebase_structure': 'medium_modular', 'context_available': 'rich'}
+
+Provider          : openai
+Tasks             : 250 (real SWE-bench Lite)
+Arm concurrency   : 1
+Task parallelism  : 8
+
+  [  264.8s elapsed]  causal                 done  success= 78.0%  arm_wall=264.8s

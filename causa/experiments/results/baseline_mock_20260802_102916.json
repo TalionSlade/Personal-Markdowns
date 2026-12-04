@@ -1,0 +1,66 @@
+{
+  "timestamp": "20260802_102916",
+  "provider": "mock",
+  "model": "mock-llm-v1",
+  "n_tasks": 70,
+  "settings": {
+    "llm_provider": "mock",
+    "llm_model": "mock-llm-v1",
+    "llm_temperature": 0.0,
+    "llm_max_tokens": 2048,
+    "warm_start_prior_size": 1600,
+    "dowhy_min_history": 10,
+    "dowhy_estimator": "linear_regression",
+    "prior_effective_n": null,
+    "prior_affinity_shift": 0,
+    "exploration_epsilon": 0.0,
+    "step_budget": 12,
+    "success_threshold": 0.9,
+    "trace_dir": "traces",
+    "swe_bench_cache": "data\\cache\\swe-bench",
+    "bootstrap_iterations": 1000,
+    "random_seed": 42
+  },
+  "results": [
+    {
+      "arm": "causal",
+      "n_tasks": 70,
+      "success_rate": 0.7428571428571429,
+      "mean_outcome": 0.8742571428571428,
+      "mean_steps_to_success": 5.25,
+      "elapsed_seconds": 17.23
+    },
+    {
+      "arm": "llm_scorer",
+      "n_tasks": 70,
+      "success_rate": 0.4142857142857143,
+      "mean_outcome": 0.7222285714285714,
+      "mean_steps_to_success": 6.068965517241379,
+      "elapsed_seconds": 1.97
+    },
+    {
+      "arm": "react",
+      "n_tasks": 70,
+      "success_rate": 0.17142857142857143,
+      "mean_outcome": 0.6284142857142857,
+      "mean_steps_to_success": 4.75,
+      "elapsed_seconds": 0.12
+    },
+    {
+      "arm": "cot",
+      "n_tasks": 70,
+      "success_rate": 0.17142857142857143,
+      "mean_outcome": 0.6284142857142857,
+      "mean_steps_to_success": 4.75,
+      "elapsed_seconds": 0.11
+    },
+    {
+      "arm": "no_memory",
+      "n_tasks": 70,
+      "success_rate": 0.04285714285714286,
+      "mean_outcome": 0.6113714285714286,
+      "mean_steps_to_success": 1.0,
+      "elapsed_seconds": 0.11
+    }
+  ]
+}

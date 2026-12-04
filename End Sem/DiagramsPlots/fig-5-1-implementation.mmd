@@ -1,0 +1,33 @@
+flowchart TD
+    EVAL["<b>causa/evaluation</b><br/>runner · metrics · stats · partition · swebench<br/><i>drives 5 arms · deterministic seeding</i>"]
+
+    AGENTS["<b>causa/agents</b><br/><b>BaseAgent.run()</b> owns step budget, state transition, trace emission<br/><i>policies override only</i> _choose_action <i>and</i> _after_step"]
+
+    PLAN["<b>causa/planning</b><br/>Hybrid → DoWhy scorer · LLM scorer · warm-start prior<br/><i>context stratification with coarsening cascade</i>"]
+
+    CORE["<b>causa/core</b> — graph · SCM · identifiability · intervention<br/><b>causa/domain</b> — debugging SCM · collider SCM · tasks · tool priors"]
+
+    ADAPT["<b>causa/adapters</b> <i>(behind the five ports)</i><br/>llm · estimators · history · tools"]
+
+    EXTR["<b>causa/extraction</b><br/><i>LLM graph extractor</i>"]
+    TEL["<b>causa/telemetry</b><br/><i>auditor · events · writer</i>"]
+    PARSE["<b>causa/parsing.py</b><br/><i>tolerant record extraction</i>"]
+
+    EVAL --> AGENTS
+    AGENTS --> PLAN
+    PLAN --> CORE
+    PLAN --> ADAPT
+    AGENTS --> ADAPT
+    EXTR -.-> CORE
+    AGENTS -.-> TEL
+    PLAN -.-> PARSE
+
+    classDef harness fill:#F2F2F2,stroke:#767676,color:#000
+    classDef seam    fill:#DDEBF7,stroke:#2F5496,stroke-width:2.5px,color:#000
+    classDef layer   fill:#E8EEF9,stroke:#2F5496,stroke-width:1.5px,color:#000
+    classDef cross   fill:#FFF2CC,stroke:#BF8F00,stroke-width:1px,color:#000
+
+    class EVAL harness
+    class AGENTS seam
+    class PLAN,CORE,ADAPT layer
+    class TEL,PARSE,EXTR cross

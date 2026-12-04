@@ -1,0 +1,20 @@
+flowchart TD
+    T["<b>Task</b><br/><i>error type · codebase structure · context available</i>"]
+
+    C1["<b>C1 · Causal Graph Specification</b><br/>SCM — 9 variables, 8 edges"]
+
+    C2["<b>C2 · Causal Planning Layer</b><br/>identify back-door set Z<br/>stratify history on current context C<br/>estimate E#91;Y #124; do#40;tool=t#41;, C#93; per candidate<br/>select argmax"]
+
+    EX["<b>Execute tool</b><br/><i>observe information_gained, outcome</i>"]
+
+    H[("<b>Observation History</b>")]
+
+    T --> C1 --> C2 --> EX --> H
+    H -. "read at next decision" .-> C2
+
+    classDef comp fill:#E8EEF9,stroke:#2F5496,stroke-width:1.5px,color:#000
+    classDef io   fill:#F4F4F4,stroke:#767676,stroke-width:1px,color:#000
+    classDef db   fill:#FFF2CC,stroke:#BF8F00,stroke-width:1.5px,color:#000
+    class C1,C2 comp
+    class T,EX io
+    class H db

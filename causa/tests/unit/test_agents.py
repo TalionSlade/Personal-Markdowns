@@ -73,7 +73,6 @@ def test_causal_agent_records_step_per_iteration():
     history = PandasObservationHistory(schema=debugging_observation_schema())
     agent = CausalPlanningAgent(
         scorer=_MaxScorer(),
-        reflection=None,
         history=history,
         tools=make_tool_registry(),
         step_budget=4,
@@ -95,7 +94,6 @@ def test_causal_agent_solves_when_threshold_reachable():
     history = PandasObservationHistory(schema=debugging_observation_schema())
     agent = CausalPlanningAgent(
         scorer=_MaxScorer(),
-        reflection=None,
         history=history,
         tools=make_tool_registry(),
         step_budget=8,
@@ -141,7 +139,7 @@ def test_no_memory_agent_wipes_mediators_between_steps():
     assert "information_gained" not in step_1_state
 
 
-def test_cot_agent_records_chain_reflection():
+def test_cot_agent_records_chain_note():
     scm = build_debugging_scm()
     agent = ChainOfThoughtAgent(
         llm=_DummyLLM(),
@@ -153,4 +151,4 @@ def test_cot_agent_records_chain_reflection():
     )
     result = agent.run(_task())
     assert result.trace.n_steps == 1
-    assert result.trace.steps[0].reflection.startswith("cot-chain")
+    assert result.trace.steps[0].note.startswith("cot-chain")

@@ -1,6 +1,6 @@
 """Baseline experiment — compare all agent arms on synthetic debugging tasks.
 
-Runs CAUSAL, CAUSAL_NO_REFLECTION, LLM_SCORER, REACT, COT, NO_MEMORY on
+Runs CAUSAL, LLM_SCORER, REACT, COT, NO_MEMORY on
 60 synthetic tasks covering all combinations of the three observational SCM
 inputs.  Uses MockLLMClient (no API cost, fully reproducible).
 
@@ -20,6 +20,7 @@ from __future__ import annotations
 import json
 import sys
 import time
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from datetime import datetime
 from itertools import product
@@ -98,7 +99,6 @@ class ArmResult:
     success_rate: float
     mean_outcome: float | None
     mean_steps_to_success: float | None
-    reflection_trigger_rate: float | None
     elapsed_seconds: float
 
 
@@ -108,6 +108,8 @@ def run_arm(
     *,
     settings: CausaSettings,
     verbose: bool = False,
+    parallelism: int = 1,
+    progress_callback: "Callable[[int, int], None] | None" = None,
 ) -> ArmResult:
     scm = build_debugging_scm()
     history = PandasObservationHistory(schema=debugging_observation_schema())
@@ -119,11 +121,16 @@ def run_arm(
     def _progress(done: int, total: int) -> None:
         nonlocal completed
         completed = done
-        if verbose:
+        if progress_callback is not None:
+            progress_callback(done, total)
+        elif verbose:
             print(f"\r    task {done}/{total}", end="", flush=True)
 
+    # NOTE: PandasObservationHistory is not thread-safe — only set parallelism>1
+    # when using a thread-safe history implementation or for stateless arms
+    # (no_memory, react, cot) where history writes don't compound across tasks.
     runner = EvaluationRunner(
-        agent_factory=agent_factory, parallelism=1, progress_callback=_progress,
+        agent_factory=agent_factory, parallelism=parallelism, progress_callback=_progress,
     )
     t0 = time.perf_counter()
     report = runner.run(tasks)
@@ -138,7 +145,6 @@ def run_arm(
         success_rate=m.success_rate if m else 0.0,
         mean_outcome=m.mean_outcome if m else None,
         mean_steps_to_success=m.mean_steps_to_success if m else None,
-        reflection_trigger_rate=m.reflection_trigger_rate if m else None,
         elapsed_seconds=round(elapsed, 2),
     )
 
@@ -155,9 +161,9 @@ def _fmt(val: float | None, decimals: int = 3, pct: bool = False) -> str:
 
 
 def print_results_table(results: list[ArmResult]) -> None:
-    col_widths = [24, 8, 13, 13, 19, 21, 10]
+    col_widths = [24, 8, 13, 13, 19, 10]
     headers = [
-        "Arm", "N", "Success %", "Mean out.", "Steps (solved)", "Reflect. rate", "Time (s)",
+        "Arm", "N", "Success %", "Mean out.", "Steps (solved)", "Time (s)",
     ]
     sep = "+" + "+".join("-" * w for w in col_widths) + "+"
     fmt_row = "|" + "|".join(f"{{:<{w}}}" for w in col_widths) + "|"
@@ -176,7 +182,6 @@ def print_results_table(results: list[ArmResult]) -> None:
             _fmt(r.success_rate, pct=True),
             _fmt(r.mean_outcome),
             _fmt(r.mean_steps_to_success, decimals=2),
-            _fmt(r.reflection_trigger_rate, pct=True) if r.reflection_trigger_rate is not None else "N/A (baseline)",
             str(r.elapsed_seconds),
         ]
         print(fmt_row.format(*row))
@@ -197,16 +202,14 @@ def main() -> None:
     parser.add_argument("--n-tasks", type=int, default=None,
                         help="Cap on number of tasks (default: all 70)")
     parser.add_argument("--fast", action="store_true",
-                        help="Fast mode: 1 reflection sample, step_budget=6 (for live demos)")
+                        help="Fast mode: step_budget=6 (for live demos)")
     args = parser.parse_args()
 
     # Resolve provider: 'auto' reads from env/.env; anything else overrides.
     env_kwargs: dict = dict(
-        warm_start_prior_size=40,
+        warm_start_prior_size=1600,
         dowhy_min_history=10,
         step_budget=6 if args.fast else 12,
-        reflection_threshold=0.15,
-        reflection_samples=1 if args.fast else 3,
         random_seed=42,
         success_threshold=0.9,
     )
@@ -226,7 +229,6 @@ def main() -> None:
 
     arms_to_run = [
         AgentArm.CAUSAL,
-        AgentArm.CAUSAL_NO_REFLECTION,
         AgentArm.LLM_SCORER,
         AgentArm.REACT,
         AgentArm.COT,

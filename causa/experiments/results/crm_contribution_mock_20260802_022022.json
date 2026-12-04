@@ -1,0 +1,103 @@
+{
+  "timestamp": "20260802_022022",
+  "provider": "mock",
+  "n_tasks": 20,
+  "conditions": [
+    {
+      "condition": "baseline (prior correct)",
+      "prior_affinity_shift": 0,
+      "prior_effective_n": null,
+      "causal": {
+        "arm": "causal",
+        "n_tasks": 20,
+        "success_rate": 0.65,
+        "mean_outcome": 0.8619,
+        "mean_steps_to_success": 5.769230769230769,
+        "reflection_trigger_rate": 0.3710691823899371,
+        "elapsed_seconds": 10.4
+      },
+      "causal_no_reflection": {
+        "arm": "causal_no_reflection",
+        "n_tasks": 20,
+        "success_rate": 0.65,
+        "mean_outcome": 0.8617000000000001,
+        "mean_steps_to_success": 6.0,
+        "reflection_trigger_rate": null,
+        "elapsed_seconds": 8.5
+      },
+      "c3_delta_pp": 0.0
+    },
+    {
+      "condition": "prior correct + leverage",
+      "prior_affinity_shift": 0,
+      "prior_effective_n": 40,
+      "causal": {
+        "arm": "causal",
+        "n_tasks": 20,
+        "success_rate": 0.8,
+        "mean_outcome": 0.8777000000000001,
+        "mean_steps_to_success": 4.3125,
+        "reflection_trigger_rate": 0.3418803418803419,
+        "elapsed_seconds": 6.5
+      },
+      "causal_no_reflection": {
+        "arm": "causal_no_reflection",
+        "n_tasks": 20,
+        "success_rate": 0.65,
+        "mean_outcome": 0.866,
+        "mean_steps_to_success": 6.3076923076923075,
+        "reflection_trigger_rate": null,
+        "elapsed_seconds": 9.1
+      },
+      "c3_delta_pp": 15.0
+    },
+    {
+      "condition": "prior WRONG, no leverage",
+      "prior_affinity_shift": 3,
+      "prior_effective_n": null,
+      "causal": {
+        "arm": "causal",
+        "n_tasks": 20,
+        "success_rate": 0.7,
+        "mean_outcome": 0.85925,
+        "mean_steps_to_success": 6.428571428571429,
+        "reflection_trigger_rate": 0.4382716049382716,
+        "elapsed_seconds": 8.4
+      },
+      "causal_no_reflection": {
+        "arm": "causal_no_reflection",
+        "n_tasks": 20,
+        "success_rate": 0.65,
+        "mean_outcome": 0.8374499999999999,
+        "mean_steps_to_success": 6.0,
+        "reflection_trigger_rate": null,
+        "elapsed_seconds": 8.6
+      },
+      "c3_delta_pp": 5.0
+    },
+    {
+      "condition": "prior WRONG + leverage",
+      "prior_affinity_shift": 3,
+      "prior_effective_n": 40,
+      "causal": {
+        "arm": "causal",
+        "n_tasks": 20,
+        "success_rate": 0.7,
+        "mean_outcome": 0.859,
+        "mean_steps_to_success": 5.785714285714286,
+        "reflection_trigger_rate": 0.46405228758169936,
+        "elapsed_seconds": 8.8
+      },
+      "causal_no_reflection": {
+        "arm": "causal_no_reflection",
+        "n_tasks": 20,
+        "success_rate": 0.7,
+        "mean_outcome": 0.85985,
+        "mean_steps_to_success": 6.357142857142857,
+        "reflection_trigger_rate": null,
+        "elapsed_seconds": 8.9
+      },
+      "c3_delta_pp": 0.0
+    }
+  ]
+}
